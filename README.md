@@ -1,4 +1,4 @@
-đoạn này ổn ko : # Épidémiologie numérique : le pipeline ClinMining
+# Épidémiologie numérique : le pipeline ClinMining
 
 ## Sous-titre
 Extraction d’associations médicaments–maladies par une approche symbolique de traitement automatique du langage naturel (TALN) et une inférence statistique appliquée aux récits cliniques.
