@@ -49,7 +49,7 @@ Extraction d’informations cliniques pertinentes à partir de textes médicaux 
 - Jeu de données nettoyé et structuré contenant les maladies et les traitements médicamenteux identifiés
 
 👉 Consulter la documentation de la Phase I : Notebook Python et méthodologie  
-[Phase I – NLP et extraction des données](phase_1_python_nlp/README.md)
+[Phase I – NLP et extraction des données](./phase_1_python_nlp/)
 
 ---
 
