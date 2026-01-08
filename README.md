@@ -1,6 +1,6 @@
 # 🩺 Épidémiologie Numérique : Le Pipeline ClinMining
 
-![Python](https://img.shields.io/badge/Language-Python-blue) ![R](https://img.shields.io/badge/Language-R-purple) ![NLP](https://img.shields.io/badge/Tech-NLP_/_TALN-yellow) ![Epidemiology](https://img.shields.io/badge/Field-Épidémiologie-red) ![Open_Source](https://img.shields.io/badge/Data-Open_Source-green)
+![Pipeline](https://img.shields.io/badge/Pipeline-Hybride_Python_/_R-purple) ![Expertise](https://img.shields.io/badge/Expertise-TALN_Clinique-blue) ![Discipline](https://img.shields.io/badge/Discipline-Épidémiologie_Digitale-red) ![Données](https://img.shields.io/badge/Données-Dossiers_Médicaux-green)
 
 ## 📌 Présentation du Projet
 
