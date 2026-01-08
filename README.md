@@ -84,4 +84,3 @@ Exploiter les données structurées produites en Phase I afin de quantifier des 
 - **Python** : scispaCy, pandas, expressions régulières
 - **R** : tidyverse, stats
 - **Données** : Dossiers médicaux électroniques (DME)
-# project3-ClinMining
