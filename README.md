@@ -25,8 +25,11 @@ Le flux de travail est structuré de manière séquentielle :
 
 ### 🐍 Phase I : Ingénierie & Phénotypage (Python)
 * **Outils :** `scispaCy`, `pandas`, `Regular Expressions`.
-* **Méthodologie :** Reconnaissance d'entités cliniques et filtrage contextuel fondé sur des règles (négation, historique familial, temporalité).
-* **Output :** Jeu de données structuré contenant les maladies và les traitements identifiés.
+* **Méthodologie :** 
+    * Reconnaissance d'entités nommées (NER) pour les maladies et médicaments.
+    * **Application de filtres contextuels pour exclure la négation et les antécédents familiaux (Rule-based Contextual Filtering).**
+
+* **Output :** Jeu de données structuré contenant les maladies et les * **Output :** Jeu de données structuré contenant les maladies và les traitements identifiés.
 
 ### 📊 Phase II : Inférence Statistique (R)
 * **Outils :** `tidyverse`, `stats`.
