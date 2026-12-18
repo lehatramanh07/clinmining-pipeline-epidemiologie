@@ -1,61 +1,76 @@
-# 🩺 Épidémiologie Numérique : Le Pipeline ClinMining
+# ClinMining : du texte clinique libre à des données analysables
 
-![Pipeline](https://img.shields.io/badge/Pipeline-Hybride_Python_/_R-purple) ![Expertise](https://img.shields.io/badge/Expertise-TALN_Clinique-blue) ![Discipline](https://img.shields.io/badge/Discipline-Épidémiologie_Digitale-red) ![Données](https://img.shields.io/badge/Données-Dossiers_Médicaux-green)
+![Python](https://img.shields.io/badge/Python-scispaCy-3776AB?logo=python&logoColor=white)
+![R](https://img.shields.io/badge/R-phase_2_en_cours-276DC3?logo=r&logoColor=white)
+![Documents](https://img.shields.io/badge/documents-4_999-555)
 
-## 📌 Présentation du Projet
+Une grande partie de l'information médicale est écrite en texte libre, que les méthodes statistiques ne savent pas lire. Ce projet personnel construit une chaîne de traitement qui repère les maladies et les médicaments mentionnés dans des comptes rendus médicaux et les transforme en un tableau exploitable sous R.
 
-Ce projet propose un cadre computationnel en deux phases pour combler le fossé entre les récits cliniques non structurés issus des dossiers médicaux électroniques (DME) et l'analyse épidémiologique quantitative.
+```mermaid
+flowchart LR
+    A["4 999 comptes rendus<br/>(texte libre, anglais)"] --> B["Normalisation<br/>du texte"]
+    B --> C["Reconnaissance d'entités<br/>scispaCy en_ner_bc5cdr_md"]
+    C --> D["Filtrage contextuel<br/>(7 règles, NegEx / ConText)"]
+    D --> E["Tableau structuré<br/>maladies × médicaments"]
+    E --> F["Analyse sous R<br/>(phase 2, en cours)"]
+```
 
-**L'objectif :** Transformer les notes médicales brutes en variables structurées exploitables pour la surveillance épidémiologique à grande échelle, en s'appuyant sur un corpus de **4 999 transcriptions médicales**.
+## Données
 
----
+[MTSamples](https://www.mtsamples.com), version Kaggle *Medical Transcriptions* : 4 999 comptes rendus médicaux anonymisés et publics, répartis sur 40 spécialités (chirurgie : 1 103 ; consultations : 516 ; cardio-pneumologie : 372…).
 
-## 🚀 Architecture du Pipeline
+## Méthodes
 
-Le flux de travail est structuré de manière séquentielle :
+**Phase 1 — Python (terminée)**
 
-1. **Récits cliniques non structurés**
-2. ➡️ **Phase I :** Extraction et phénotypage par TALN (**Python**)
-3. ➡️ **Données cliniques structurées** (CSV)
-4. ➡️ **Phase II :** Inférence statistique et analyse épidémiologique (**R**)
-5. **Connaissances épidémiologiques exploitables**
+1. **Normalisation** du texte et découpage en sections.
+2. **Reconnaissance d'entités** (maladies, substances chimiques) avec le modèle scispaCy `en_ner_bc5cdr_md`, entraîné sur le corpus BC5CDR.
+3. **Filtrage contextuel** par règles, adapté de NegEx (Chapman et al., 2001) et ConText (Harkema et al., 2009) : bruit (anatomie, termes temporels, mots vides cliniques), négation, incertitude, antécédents familiaux, antécédents personnels, situations hypothétiques et conditionnelles. Chaque déclencheur agit jusqu'à un terme de fin de portée (« but », « however »…).
 
----
+Exemple : dans *« Patient denies diabetes but complains of severe migraine »*, seule `migraine` est retenue.
 
-## 🛠️ Stack Technique & Méthodologie
+**Phase 2 — R (en cours)** : filtrage des termes fréquents (n ≥ 10), validation des termes par l'API BioPortal (types sémantiques UMLS), puis matrice de cooccurrence médicament × maladie.
 
-### 🐍 Phase I : Ingénierie & Phénotypage (Python)
+## Résultats préliminaires
 
-* **Outils :** `scispaCy` (modèle `en_ner_bc5cdr_md`), `pandas`, expressions régulières.
-* **Méthodologie :**
-  * Reconnaissance d'entités nommées (NER) biomédicales — maladies et médicaments — via un modèle entraîné sur le corpus gold-standard BC5CDR.
-  * **Phénotypage contextuel fondé sur des règles (7 filtres séquentiels)** adaptés des algorithmes NegEx et ConText : détection de la négation, des antécédents familiaux, de la temporalité, de l'incertitude et des conditions hypothétiques.
-* **Output :** Jeu de données structuré contenant les maladies et les traitements identifiés par patient.
+Paires médicament–maladie les plus fréquentes dans un même document :
 
-### 📊 Phase II : Inférence Statistique (R)
+| Paire | Documents |
+|---|---|
+| lidocaïne – perte de sang | 123 |
+| marcaïne – perte de sang | 114 |
+| épinéphrine – perte de sang | 96 |
+| lidocaïne – saignement | 78 |
+| marcaïne – saignement | 75 |
 
-* **Outils :** `tidyverse`, `stats`.
-* **Méthodologie :** Estimation de prévalence, tests du $\chi^{2}$ pour les associations médicament–maladie et modèles de régression logistique.
-* **Output :** Indicateurs épidémiologiques interprétables étayant des associations médicaments–maladies.
+Ces paires reflètent surtout la **structure des comptes rendus opératoires** (anesthésiques locaux et pertes sanguines y sont systématiquement mentionnés), pas une association clinique. C'est un exemple de confusion par le type de document : toute analyse d'association devra en tenir compte.
 
----
+## Limites
 
-## 📊 Analyses Clés & Impact
+- Les règles de filtrage n'ont pas été évaluées sur un échantillon annoté à la main : la précision et le rappel sont inconnus.
+- MTSamples est un corpus d'exemples de comptes rendus, pas une population de patients : aucune prévalence ne peut en être tirée.
+- Une cooccurrence dans un même document n'est ni une prescription ni une association.
 
-* **Extraction Symbolique :** L'approche TALN fondée sur des règles garantit la transparence du phénotypage et la minimisation des faux positifs — un prérequis en contexte épidémiologique où l'explicabilité est primordiale.
-* **Étude de cas :** Sur la phrase *"Patient denies diabetes but complains of severe migraine"*, le pipeline extrait correctement uniquement `migraine`, en excluant `diabetes` (nié) grâce à la logique d'interruption contextuelle.
-* **Valeur Ajoutée :** Permet une surveillance épidémiologique automatisée sans imposer de charge supplémentaire au personnel clinique.
+## Ce que je ferais autrement
 
----
+- Annoter à la main un échantillon (par exemple 200 phrases) pour mesurer précision et rappel du filtrage.
+- Stratifier les analyses par spécialité, ou exclure les comptes rendus opératoires.
 
-## 📂 Structure du Repository
+## Reproduire
 
-* `script/phase_1_python_nlp/` : Notebook Jupyter pour l'extraction et le phénotypage des données.
-* `archive/` : Version antérieure du notebook.
-* `data/` : Données d'entrée du pipeline (`nlp_data.csv`) et jeu de données structuré issu de la Phase I (`data_final_for_R.csv`).
-* `doc/` : Rapport de la Phase I (PDF).
-* Phase II (script R) : **[En cours]**, à venir.
+```bash
+pip install -r requirements.txt   # installe aussi le modèle en_ner_bc5cdr_md
+```
 
----
+Ouvrir `script/phase_1_python_nlp/project3-ClinMining.ipynb` depuis son dossier et exécuter les cellules.
 
-*Réalisé par **Lê, H. T. A** — 2025/2026*
+## Contenu du dépôt
+
+```
+data/      nlp_data.csv (corpus MTSamples), data_final_for_R.csv (sortie de la phase 1)
+script/    phase_1_python_nlp/ (notebook de la phase 1)
+archive/   version antérieure du notebook
+doc/       rapport de la phase 1 (PDF)
+```
+
+*LE Ha Tram Anh — projet personnel, 2025–2026*
