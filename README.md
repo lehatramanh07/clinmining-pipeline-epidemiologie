@@ -51,9 +51,10 @@ Le flux de travail est structuré de manière séquentielle :
 ## 📂 Structure du Repository
 
 * `script/phase_1_python_nlp/` : Notebook Jupyter pour l'extraction et le phénotypage des données.
-* `phase_2_r_stats/` : **[En cours]** Script R pour les analyses biostatistiques.
-* `data/` : Jeu de données structuré issu de la Phase I.
-* `doc/` : Documentation méthodologique et références.
+* `archive/` : Version antérieure du notebook.
+* `data/` : Données d'entrée du pipeline (`nlp_data.csv`) et jeu de données structuré issu de la Phase I (`data_final_for_R.csv`).
+* `doc/` : Rapport de la Phase I (PDF).
+* Phase II (script R) : **[En cours]**, à venir.
 
 ---
 
